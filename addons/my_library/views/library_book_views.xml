@@ -1,0 +1,11 @@
+<odoo>
+<record id="library_book_action" model="ir.actions.act_window">
+<field name="name">Books</field>
+<field name="res_model">library.book</field>
+<field name="view_mode">list,form</field>
+</record>
+ 
+    <menuitem id="library_menu_root" name="Library"/>
+<menuitem id="library_book_menu" name="Books"
+              parent="library_menu_root" action="library_book_action"/>
+</odoo>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="slide_form_video" model="ir.ui.view">
+        <field name="name">slide.slide.form.training</field>
+        <field name="model">slide.slide</field>
+        <field name="inherit_id" ref="website_slides.view_slide_slide_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='video_url']" position="attributes">
+                <attribute name="required">slide_category == 'video' and not training_video</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Local Video">
+                    <field name="training_video"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_my_training" model="ir.actions.act_url">
+        <field name="name">My Training</field>
+        <field name="url">/slides</field>
+        <field name="target">self</field>
+    </record>
+
+    <record id="action_training_courses" model="ir.actions.act_window">
+        <field name="name">Courses</field>
+        <field name="res_model">slide.channel</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="website_slides.slide_channel_view_kanban"/>
+    </record>
+
+    <record id="action_training_lessons" model="ir.actions.act_window">
+        <field name="name">Lessons</field>
+        <field name="res_model">slide.slide</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_training_root" name="Lecturer Training"
+              action="action_training_courses"/>
+    <menuitem id="menu_training_courses" name="Courses"
+              parent="menu_training_root" action="action_training_courses" sequence="1"
+              groups="website_slides.group_website_slides_officer"/>
+    <menuitem id="menu_training_lessons" name="Lessons"
+              parent="menu_training_root" action="action_training_lessons" sequence="2"
+              groups="website_slides.group_website_slides_officer"/>
+    <menuitem id="menu_training_my" name="My Training"
+              parent="menu_training_root" action="action_my_training" sequence="3"/>
+</odoo>

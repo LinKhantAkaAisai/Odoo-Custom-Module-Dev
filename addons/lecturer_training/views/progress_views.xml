@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="video_progress_list" model="ir.ui.view">
+        <field name="name">lecturer.video.progress.list</field>
+        <field name="model">lecturer.video.progress</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="partner_id"/>
+                <field name="channel_id"/>
+                <field name="slide_id"/>
+                <field name="percent" widget="progressbar"/>
+                <field name="milestone" widget="badge"/>
+                <field name="last_ping"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="video_progress_search" model="ir.ui.view">
+        <field name="name">lecturer.video.progress.search</field>
+        <field name="model">lecturer.video.progress</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="slide_id"/>
+                <field name="channel_id"/>
+                <filter name="group_partner" string="Lecturer" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_slide" string="Lesson" context="{'group_by': 'slide_id'}"/>
+                <filter name="group_milestone" string="Milestone" context="{'group_by': 'milestone'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_video_progress" model="ir.actions.act_window">
+        <field name="name">Watch Progress</field>
+        <field name="res_model">lecturer.video.progress</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_video_progress" name="Progress"
+              parent="menu_training_root" action="action_video_progress" sequence="4"
+              groups="website_slides.group_website_slides_officer"/>
+</odoo>

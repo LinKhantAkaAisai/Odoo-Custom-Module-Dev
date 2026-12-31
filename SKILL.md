@@ -64,7 +64,8 @@ For each requested feature or bug fix:
 2. Run that test, then run the relevant existing regression tests for the affected addon or feature area. Run the broader suite when practical; do not report the change as fully verified if relevant tests were skipped or failed.
 3. If the Odoo test environment or an existing suite is unavailable, try the smallest practical alternative checks and clearly report what could not be tested. Do not claim tests passed when they were not run.
 4. Update the `SKILL.md` guide(s) for the folders whose code or behavior changed. Keep their descriptions aligned with the implementation and note any workflow or threshold changes.
-5. Before finishing, check the diff and report which tests/checks ran and their results.
+5. Add a dated entry to the root `CHANGELOG.md` for every requested code or documentation change. Summarize related changes together, describe the user-visible behavior or documentation added, and do not list generated cache/build noise.
+6. Before finishing, check the diff and report which tests/checks ran and their results.
 
 The test directory is currently empty. For a new Odoo feature, add tests using Odoo's addon test conventions in the affected addon rather than treating `addons/test/SKILL.md` as an existing test suite.
 

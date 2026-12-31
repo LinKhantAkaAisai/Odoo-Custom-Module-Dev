@@ -1,0 +1,13 @@
+.o_training_locked,
+.o_training_locked * {
+    cursor: not-allowed !important;
+}
+
+.o_training_locked {
+    opacity: 0.45;
+}
+
+/* Swap the lesson's icon for a padlock (Font Awesome) */
+i.o_training_icon::before {
+    content: "\f023" !important;
+}

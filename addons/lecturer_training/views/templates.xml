@@ -27,4 +27,16 @@
             </body>
         </html>
     </template>
+    <template id="lesson_locked" name="Training Lesson Locked">
+        <html>
+            <body style="margin:0; height:100vh; display:flex; align-items:center;
+                         justify-content:center; background:#111; color:#fff;
+                         font-family:sans-serif; text-align:center;">
+                <div>
+                    <h2>This lesson is locked</h2>
+                    <p>Finish watching "<t t-esc="blocking.name"/>" first.</p>
+                </div>
+            </body>
+        </html>
+    </template>
 </odoo>

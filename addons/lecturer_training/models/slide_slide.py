@@ -5,7 +5,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 
-COMPLETE_AT = 90  # percent of a video needed to finish it
+COMPLETE_AT = 100  # percent of a video needed to finish it
 OFFICER = "website_slides.group_website_slides_officer"
 
 
@@ -41,6 +41,14 @@ class Slide(models.Model):
         # bin_size reads only the size, not the whole file
         return bool(self.with_context(bin_size=True).training_video)
 
+    def _has_trackable_video(self):
+        self.ensure_one()
+        return self._has_training_video() or (
+            self.slide_category == "video"
+            and self.video_source_type == "youtube"
+            and bool(self.youtube_id)
+        )
+
     # ------------------------------------------------------------------
     # Sequential lock
     # ------------------------------------------------------------------
@@ -63,14 +71,14 @@ class Slide(models.Model):
         for lesson in lessons:
             if lesson.id == self.id:
                 break
-            if lesson._has_training_video() and lesson not in finished:
+            if lesson._has_trackable_video() and lesson not in finished:
                 return lesson
         return self.browse()
 
     def _needs_video_first(self):
         """True while a learner has not watched this lesson's own video."""
         self.ensure_one()
-        if not self._has_training_video() or self.env.user.has_group(OFFICER) \
+        if not self._has_trackable_video() or self.env.user.has_group(OFFICER) \
                 or self.channel_id.can_publish:
             return False
         return not self.env["lecturer.video.progress"].sudo().search_count([
@@ -104,7 +112,7 @@ class Slide(models.Model):
     def _compute_embed_code(self):
         super()._compute_embed_code()
         for slide in self:
-            if slide._has_training_video():
+            if slide._has_trackable_video():
                 code = Markup(
                     '<iframe src="/training/embed/%s" class="o_wslides_iframe_viewer" '
                     'allowfullscreen="true" frameborder="0"></iframe>'
@@ -120,18 +128,19 @@ class Slide(models.Model):
                 # Reuse Odoo's iframe-based viewer for our local video
                 slide.video_source_type = "google_drive"
 
-    @api.depends("training_video")
+    @api.depends("training_video", "video_url", "slide_category",
+                 "video_source_type", "youtube_id")
     def _compute_mark_complete_actions(self):
         super()._compute_mark_complete_actions()
         for slide in self:
-            if slide._has_training_video():
+            if slide._has_trackable_video():
                 # Opening the lesson or clicking a button must not complete it
                 slide.can_self_mark_completed = False
 
     def write(self, vals):
         result = super().write(vals)
-        if "training_video" in vals:
-            # A new video starts with fresh progress
+        if "training_video" in vals or "video_url" in vals:
+            # A changed video starts with fresh progress
             self.env["lecturer.video.progress"].sudo().search(
                 [("slide_id", "in", self.ids)]).unlink()
         return result

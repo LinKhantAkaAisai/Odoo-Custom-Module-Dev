@@ -7,23 +7,169 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <style>
                     html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-                    video-player, video-skin { display: block; width: 100%; height: 100%; }
+                    video-player, video-skin, .training-youtube-player {
+                        display: block; width: 100%; height: 100%;
+                    }
                     video-skin { --media-border-radius: 0; --media-controls-before-start: visible; }
+                    .training-youtube-player {
+                        position: relative; width: 100%; height: 100%; overflow: hidden;
+                        background: #000; color: #fff; font: 14px/1.4 Arial, sans-serif;
+                    }
+                    #training-youtube-player { position: absolute; inset: 0; }
+                    .training-youtube-player > iframe {
+                        position: absolute !important; inset: 0;
+                        width: 100% !important; height: 100% !important;
+                        border: 0;
+                    }
+                    .training-youtube-controls {
+                        position: absolute; right: 0; bottom: 0; left: 0; z-index: 2;
+                        display: flex; align-items: center; gap: 14px;
+                        padding: 40px 20px 16px;
+                        background: linear-gradient(transparent, rgba(0, 0, 0, .88));
+                        transition: opacity .2s ease;
+                    }
+                    .training-youtube-controls button {
+                        display: inline-flex; flex: 0 0 auto; align-items: center;
+                        justify-content: center; gap: 7px; min-width: 40px; height: 40px;
+                        padding: 0 10px; border: 0; border-radius: 999px;
+                        color: inherit; background: transparent; cursor: pointer;
+                        transition: background .15s ease, transform .15s ease;
+                    }
+                    .training-youtube-controls button:hover { background: #ffffff24; }
+                    .training-youtube-controls button:active { transform: scale(.94); }
+                    .training-youtube-controls button:focus-visible,
+                    .training-youtube-center:focus-visible {
+                        outline: 2px solid #fff; outline-offset: 3px;
+                    }
+                    .training-youtube-controls svg { width: 20px; height: 20px; fill: currentColor; }
+                    .training-youtube-toggle { font-size: 0; }
+                    .training-youtube-toggle svg { width: 22px; height: 22px; }
+                    .training-youtube-player:not(.is-playing) .icon-pause,
+                    .training-youtube-player.is-playing .icon-play { display: none; }
+                    .training-youtube-mute .icon-muted { display: none; }
+                    .training-youtube-mute.is-muted .icon-volume { display: none; }
+                    .training-youtube-mute.is-muted .icon-muted { display: block; }
+                    .training-youtube-volume {
+                        width: 76px; height: 4px; accent-color: #fff; cursor: pointer;
+                    }
+                    .training-youtube-player.is-fullscreen .icon-fullscreen-enter { display: none; }
+                    .training-youtube-player:not(.is-fullscreen) .icon-fullscreen-exit { display: none; }
+                    .training-youtube-time {
+                        flex: 0 0 auto; min-width: 84px; color: #eee;
+                        font-variant-numeric: tabular-nums; font-size: 12px;
+                    }
+                    .training-youtube-progress {
+                        position: relative; flex: 1; height: 4px; overflow: hidden;
+                        border-radius: 999px; background: #ffffff52;
+                    }
+                    .training-youtube-progress > span {
+                        display: block; width: 0; height: 100%; border-radius: inherit;
+                        background: #e62117; transition: width .2s linear;
+                    }
+                    .training-youtube-center {
+                        position: absolute; top: 50%; left: 50%; z-index: 2;
+                        display: grid; width: 68px; height: 68px; place-items: center;
+                        transform: translate(-50%, -50%); border: 1px solid #ffffff42;
+                        border-radius: 50%; color: #fff; background: #111a;
+                        box-shadow: 0 4px 24px #0008; cursor: pointer;
+                        backdrop-filter: blur(8px);
+                        transition: opacity .2s ease, transform .2s ease;
+                    }
+                    .training-youtube-center:hover { transform: translate(-50%, -50%) scale(1.08); }
+                    .training-youtube-center svg { width: 27px; height: 27px; fill: currentColor; }
+                    .training-youtube-player.is-playing .training-youtube-center {
+                        opacity: 0; pointer-events: none;
+                    }
+                    .training-youtube-player.is-playing:hover .training-youtube-center {
+                        opacity: 1; pointer-events: auto;
+                    }
+                    @media (max-width: 520px) {
+                        .training-youtube-controls { gap: 5px; padding: 34px 8px 8px; }
+                        .training-youtube-controls button { min-width: 34px; height: 36px; padding: 0 6px; }
+                        .training-youtube-time { min-width: 70px; font-size: 11px; }
+                        .training-youtube-volume { width: 54px; }
+                        .training-youtube-center { width: 56px; height: 56px; }
+                    }
                 </style>
                 <script type="module" src="/lecturer_training/static/lib/videojs10/video.js"/>
             </head>
             <body>
-                <video-player>
-                    <video-skin>
-                        <video id="training-player" preload="auto" playsinline="playsinline"
-                               t-attf-src="/web/content/slide.slide/#{slide.id}/training_video"
-                               t-att-data-slide-id="slide.id"
-                               t-att-data-track="1 if progress else 0"
-                               t-att-data-max="progress.max_position if progress else 0"
-                               t-att-data-last="progress.last_position if progress else 0"/>
-                    </video-skin>
-                </video-player>
-                <script src="/lecturer_training/static/src/js/player.js?v=1.2.2"/>
+                <t t-if="slide._has_training_video()">
+                    <video-player>
+                        <video-skin>
+                            <video id="training-player" preload="auto" playsinline="playsinline"
+                                   t-attf-src="/web/content/slide.slide/#{slide.id}/training_video"
+                                   t-att-data-slide-id="slide.id"
+                                   t-att-data-track="1 if progress else 0"
+                                   t-att-data-max="progress.max_position if progress else 0"
+                                   t-att-data-last="progress.last_position if progress else 0"/>
+                        </video-skin>
+                    </video-player>
+                </t>
+                <t t-else="">
+                    <div class="training-youtube-player">
+                        <div id="training-youtube-player"
+                             t-att-data-video-id="slide.youtube_id"
+                             t-att-data-slide-id="slide.id"
+                             t-att-data-track="1 if progress else 0"
+                             t-att-data-max="progress.max_position if progress else 0"
+                             t-att-data-last="progress.last_position if progress else 0"/>
+                        <button type="button" id="training-youtube-center"
+                                class="training-youtube-center" aria-label="Play video">
+                            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                            </svg>
+                        </button>
+                        <div class="training-youtube-controls">
+                            <button type="button" id="training-youtube-toggle"
+                                    class="training-youtube-toggle" aria-label="Play video">
+                                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                                </svg>
+                            </button>
+                            <button type="button" id="training-youtube-rewind"
+                                    aria-label="Rewind 10 seconds">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12.5 5a7 7 0 0 0-6.2 3.8L4 6.5V13h6.5l-2.8-2.8A5 5 0 1 1 7.5 14H5.4A7 7 0 1 0 12.5 5z"/>
+                                </svg>
+                                <span>10</span>
+                            </button>
+                            <div class="training-youtube-progress" role="progressbar"
+                                 aria-label="Watched progress" aria-valuemin="0" aria-valuemax="100">
+                                <span id="training-youtube-progress"/>
+                            </div>
+                            <span id="training-youtube-time">0:00 / 0:00</span>
+                            <button type="button" id="training-youtube-mute"
+                                    class="training-youtube-mute" aria-label="Mute video">
+                                <svg class="icon-volume" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-9v2.1a7 7 0 0 1 0 13.8V21a9 9 0 0 0 0-18z"/>
+                                </svg>
+                                <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 9v6h4l5 4V5L7 9zm13.6 3 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1 1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4z"/>
+                                </svg>
+                            </button>
+                            <input type="range" id="training-youtube-volume"
+                                   class="training-youtube-volume" min="0" max="100" value="100"
+                                   aria-label="Volume"/>
+                            <button type="button" id="training-youtube-fullscreen"
+                                    aria-label="Enter full screen">
+                                <svg class="icon-fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/>
+                                </svg>
+                                <svg class="icon-fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 10V4h6v2H6v4zm10-6h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v4h-4v2h-2v-6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </t>
+                <script src="/lecturer_training/static/src/js/player.js?v=1.7.0"/>
             </body>
         </html>
     </template>

@@ -36,7 +36,7 @@ class Training(http.Controller):
     @http.route("/training/progress", type="json", auth="user")
     def save_progress(self, slide_id, position, duration):
         slide = request.env["slide.slide"].browse(int(slide_id)).exists()
-        if not slide or not slide.training_video or not slide.channel_id.is_member \
+        if not slide or not slide._has_trackable_video() or not slide.channel_id.is_member \
                 or slide._is_locked():
             return {}
         progress = self._get_progress(slide)
